@@ -1,4 +1,4 @@
-# Radeon flicker in Chrome and Chromium on Omarchy
+# Omarchy Radeon HD 6750M fix for Chrome and Chromium flicker
 
 On a 2011 iMac with a Radeon HD 6750M (TURKS, 1002:6741), moving the pointer or scrolling could make parts of Chromium windows flash or show an older frame. In short tests on Hyprland with Wayland, enabling native fences in Mesa’s r600 driver eliminated the backward jumps we measured. Hardware acceleration stayed on.
 
