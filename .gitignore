@@ -1,0 +1,8 @@
+/profile-*/
+/buildenv/
+/private/
+/mesa-*/
+/probe
+/*.log
+/*.json
+/__pycache__/

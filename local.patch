@@ -1,0 +1,22 @@
+--- a/src/gallium/drivers/r600/r600_pipe.c
++++ b/src/gallium/drivers/r600/r600_pipe.c
+@@ -456,7 +456,9 @@
+ 	/* Native fence FDs are built on DMA_BUF_IOCTL_EXPORT_SYNC_FILE (Linux 6.0+).
+ 	 * Probe it once so older kernels keep the previous behaviour.
+ 	 */
+-	if (rscreen->b.ws->fence_export_sync_file) {
++	/* Permit same-build A/B checks and per-process rollback. */
++	if (rscreen->b.ws->fence_export_sync_file &&
++	    debug_get_bool_option("R600_NATIVE_FENCE_FD", true)) {
+ 		int fd = rscreen->b.ws->fence_export_sync_file(rscreen->b.ws, NULL);
+ 		if (fd >= 0) {
+ 			close(fd);
+--- a/src/gallium/drivers/r600/r600_pipe_common.c
++++ b/src/gallium/drivers/r600/r600_pipe_common.c
+@@ -892,3 +892,5 @@
+ 	if (rfence->sync_fd >= 0) {
++		/* Clamp before rounding so near-infinite finite waits cannot wrap. */
++		const uint64_t limit_ns = (uint64_t)INT32_MAX * 1000000;
+ 		int ms = timeout == OS_TIMEOUT_INFINITE ? -1 :
+-			 (int)MIN2(DIV_ROUND_UP(timeout, 1000000), INT32_MAX);
++			 (int)DIV_ROUND_UP(MIN2(timeout, limit_ns), 1000000);

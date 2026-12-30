@@ -1,0 +1,27 @@
+#!/bin/bash
+# Activate the tested r600 driver only for this browser, never the compositor.
+set -eu
+root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+fallback() { exec /usr/bin/chromium --disable-gpu "$@"; }
+if [[ -e "$root/use-software" || ! -r "$root/build-versions" ]] ||
+   ! cmp -s "$root/build-versions" <(/usr/bin/pacman -Q mesa chromium) ||
+   [[ ! -r "$root/lib/libgallium-26.3.1.so" || ! -r "$root/lib/gbm/dri_gbm.so" ||
+      ! -r "$root/share/glvnd/egl_vendor.d/50_mesa.json" ||
+      ! -r /sys/class/drm/card0/device/device || $(cat /sys/class/drm/card0/device/device) != 0x6741 ]]; then
+  fallback "$@"
+fi
+# Preserve the packaged launch flags and explicit user arguments. Only remove
+# the standalone software workaround in the saved flags for this tested pair.
+flags=()
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/chromium-flags.conf"
+if [[ -f "$conf" ]]; then
+  mapfile -d '' flags < <(grep -vE '^[[:space:]]*(#|$|--disable-gpu[[:space:]]*$)' "$conf" | tr -d '\r' | xargs -r printf '%s\0')
+fi
+if [[ -n ${CHROMIUM_USER_FLAGS:-} ]]; then
+  mapfile -d '' -O "${#flags[@]}" flags < <(xargs -r printf '%s\0' <<<"$CHROMIUM_USER_FLAGS")
+fi
+export CHROME_WRAPPER="$root/bin/chromium" CHROME_DESKTOP=chromium.desktop CHROME_VERSION_EXTRA=Omarchy
+export __EGL_VENDOR_LIBRARY_FILENAMES="$root/share/glvnd/egl_vendor.d/50_mesa.json"
+export GBM_BACKENDS_PATH="$root/lib/gbm" LIBVA_DRIVERS_PATH="$root/lib/dri"
+export R600_NATIVE_FENCE_FD=1
+exec /usr/lib/chromium/chromium "${flags[@]}" "$@"

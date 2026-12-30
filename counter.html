@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Radeon timing test</title><style>
+html,body{margin:0;overflow:hidden;background:#1f7692;color:white;font:16px system-ui}
+h3{font-size:18px;margin:22px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px}
+article{padding:16px;border-radius:8px;background:#226e89;border:1px solid #449caa;height:42px}
+article.on,article:hover{background:#297d9b;border-color:#8cb9c7}
+canvas{display:block;margin:0 auto}span{opacity:.82;font-size:14px}
+</style><h3>Radeon timing test <span> · Move your pointer over the tiles if you like</span></h3>
+<canvas width=384 height=24></canvas><main></main><script>
+let e=document.createElement("canvas"),g=e.getContext('webgl'),ext=g?.getExtension('WEBGL_debug_renderer_info');document.title="Radeon timing test "+(ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):"no WebGL");
+let box=document.querySelector('main'),tiles=[],c=document.querySelector('canvas').getContext('2d',{alpha:false});
+for(let i=0;i<56;i++){let a=document.createElement('article');a.textContent="Panel "+(i+1);box.appendChild(a);tiles.push(a)}
+let n=0;
+function draw(){
+ n++;
+ for(let j=0;j<16;j++){
+  let bit=j===0||j===15?1:j===1||j===14?0:(n>>(j-2))&1;
+  c.fillStyle=bit?"#56b2b6":"#145879";c.fillRect(j*24,0,24,24)
+ }
+ let i=Math.floor(n/3)%28;
+ tiles[i].className="on";tiles[(i+27)%28].className="";
+ if(n%6===0)tiles[i].textContent="Panel "+(i+1)+" · "+n;
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+</script>

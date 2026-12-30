@@ -1,0 +1,4 @@
+export PRIVATE="$PWD/private"
+export __EGL_VENDOR_LIBRARY_FILENAMES="$PRIVATE/share/glvnd/egl_vendor.d/50_mesa.json"
+export GBM_BACKENDS_PATH="$PRIVATE/lib/gbm"
+export LIBVA_DRIVERS_PATH="$PRIVATE/lib/dri"
